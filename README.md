@@ -11,7 +11,7 @@ Working with CSV files often meant switching between multiple tools—Excel for 
 
 # Basic EDA done on uploaded csv file
 <img width="897" height="492" alt="image" src="https://github.com/user-attachments/assets/38526239-eb1f-40c2-b57d-2aa1a6d80610" />
-<img width="699" height="445" alt="image" src="https://github.com/user-attachments/assets/32a57e75-d422-4300-a751-c0aee276d5d2" />
+<img width="944" height="458" alt="image" src="https://github.com/user-attachments/assets/20fee5b4-7e9b-4592-85cf-1a533ecd1826" />
 <img width="928" height="493" alt="image" src="https://github.com/user-attachments/assets/c0322dbe-56b0-4e60-86d7-b87663ef0654" />
 
 
