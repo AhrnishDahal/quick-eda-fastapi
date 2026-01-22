@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataDiscover - Professional CSV Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.03;
+            background: radial-gradient(circle at 20% 50%, #10b981 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, #059669 0%, transparent 50%);
+            animation: bgShift 20s ease infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.05); }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.2rem 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: #999;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover { color: #10b981; }
+
+        .hero {
+            position: relative;
+            padding: 10rem 2rem 6rem;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 300px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent 70%);
+            filter: blur(60px);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.7; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            color: #fff;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: #999;
+            line-height: 1.6;
+            animation: fadeIn 1s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 6rem;
+        }
+
+        .upload-card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 3.5rem;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+
+        .upload-card:hover {
+            border-color: rgba(16, 185, 129, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .drop-zone:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .drop-zone.active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .upload-icon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            border: 3px solid #10b981;
+            border-radius: 4px;
+            border-bottom: none;
+        }
+
+        .upload-icon::after {
+            content: '';
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 16px;
+            background: #10b981;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #e5e5e5;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .upload-hint {
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        input[type="file"] { display: none; }
+
+        .file-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            color: #10b981;
+            margin-top: 1rem;
+        }
+
+        .file-info-icon {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #000;
+            border: none;
+            padding: 1.1rem 3.5rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #10b981;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+            padding: 0.9rem 2.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+        }
+
+        .section-header {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 4rem 0 2rem;
+            color: #fff;
+            letter-spacing: -0.5px;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            background: linear-gradient(180deg, #10b981, #059669);
+            border-radius: 2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.02));
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 12px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-card:hover::before { transform: scaleX(1); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .stat-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.8rem;
+        }
+
+        .table-wrapper {
+            background: rgba(20, 20, 20, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(5, 150, 105, 0.05));
+            border-bottom: 2px solid rgba(16, 185, 129, 0.2);
+        }
+
+        th {
+            padding: 1.3rem 1.8rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #10b981;
+        }
+
+        td {
+            padding: 1.3rem 1.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+        }
+
+        tbody tr { transition: all 0.2s ease; }
+        tbody tr:hover { background: rgba(16, 185, 129, 0.03); }
+
+        .type-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-overlay.visible { display: flex; }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(16, 185, 129, 0.1);
+            border-top: 4px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s ease infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            margin-top: 2rem;
+            font-size: 1.1rem;
+            color: #999;
+        }
+
+        .loading-subtext {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .results-section { display: none; }
+        .results-section.visible { display: block; animation: fadeIn 0.8s ease; }
+
+        .error-alert {
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            color: #fca5a5;
+            padding: 1.2rem 1.8rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        strong { color: #fff; }
+        em { color: #666; font-style: normal; }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav class="navbar">
+        <div class="logo-text">DataDiscover</div>
+        <div class="nav-links">
+            <a href="#" class="nav-link">Features</a>
+            <a href="#" class="nav-link">Docs</a>
+            <a href="#" class="nav-link">API</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Transform Data into Insights</h1>
+            <p class="hero-subtitle">Professional exploratory data analysis for your CSV files. Get comprehensive statistics and understand your data instantly.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="upload-card">
+            <div class="drop-zone" id="dropZone">
+                <div class="upload-icon"></div>
+                <div class="upload-text">Drop your CSV file here</div>
+                <div class="upload-hint">or click to browse from your device</div>
+                <input type="file" id="csvFile" accept=".csv">
+            </div>
+            <div id="fileInfo"></div>
+            <button class="btn-primary" id="analyzeBtn" disabled>Analyze Dataset</button>
+            <div id="errorMessage"></div>
+        </div>
+
+        <div class="results-section" id="results">
+            <h2 class="section-header">Overview Statistics</h2>
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <h2 class="section-header">Column Analysis</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column Name</th>
+                            <th>Data Type</th>
+                            <th>Missing Values</th>
+                            <th>Valid Entries</th>
+                        </tr>
+                    </thead>
+                    <tbody id="columnTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="numericSection" style="display: none;">
+                <h2 class="section-header">Statistical Summary</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Column</th>
+                                <th>Count</th>
+                                <th>Mean</th>
+                                <th>Minimum</th>
+                                <th>Maximum</th>
+                                <th>Std Deviation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="numericTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h2 class="section-header">
+                Data Preview
+                <span class="badge">First 5 Rows</span>
+            </h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead id="previewTableHead"></thead>
+                    <tbody id="previewTableBody"></tbody>
+                </table>
+            </div>
+
+            <button class="btn-secondary" id="downloadBtn">Download Full Report</button>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loading">
+        <div class="loader-ring"></div>
+        <div class="loading-text">Analyzing your dataset</div>
+        <div class="loading-subtext">This may take a moment for large files</div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; DataDiscover Analytics</p>
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('csvFile');
+        const dropZone = document.getElementById('dropZone');
+        const fileInfo = document.getElementById('fileInfo');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let currentFile = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('active');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('active');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('active');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].name.endsWith('.csv')) {
+                fileInput.files = files;
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            currentFile = file;
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            const sizeKB = (file.size / 1024).toFixed(2);
+            const display = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+            
+            fileInfo.innerHTML = `
+                <div class="file-info">
+                    <div class="file-info-icon"></div>
+                    <span><strong>${file.name}</strong> - ${display}</span>
+                </div>
+            `;
+            analyzeBtn.disabled = false;
+            errorMessage.innerHTML = '';
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!currentFile) return;
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+
+            loading.classList.add('visible');
+            results.classList.remove('visible');
+            errorMessage.innerHTML = '';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+
+                displayResults(data);
+                results.classList.add('visible');
+                
+                setTimeout(() => {
+                    results.scrollIntoView({ behavior: 'smooth' });
+                }, 400);
+            } catch (error) {
+                errorMessage.innerHTML = `<div class="error-alert">${error.message}</div>`;
+            } finally {
+                loading.classList.remove('visible');
+            }
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+            if (!currentFile) return;
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+
+            try {
+                const response = await fetch('/download-report', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dataflix_report_${Date.now()}.json`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Failed to download report');
+            }
+        });
+
+        function displayResults(data) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Rows</div>
+                    <div class="stat-value">${data.overview.rows.toLocaleString()}</div>
+                    <div class="stat-description">Records in dataset</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Columns</div>
+                    <div class="stat-value">${data.overview.columns}</div>
+                    <div class="stat-description">Features analyzed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">File Size</div>
+                    <div class="stat-value">${data.overview.file_size}</div>
+                    <div class="stat-description">Dataset volume</div>
+                </div>
+            `;
+
+            const columnTableBody = document.getElementById('columnTableBody');
+            columnTableBody.innerHTML = data.columns_summary.map(col => `
+                <tr>
+                    <td><strong>${col.name}</strong></td>
+                    <td><span class="type-badge">${col.type}</span></td>
+                    <td>${col.null_count}</td>
+                    <td>${col.non_null_count}</td>
+                </tr>
+            `).join('');
+
+            if (data.numeric_stats.length > 0) {
+                document.getElementById('numericSection').style.display = 'block';
+                const numericTableBody = document.getElementById('numericTableBody');
+                numericTableBody.innerHTML = data.numeric_stats.map(stat => `
+                    <tr>
+                        <td><strong>${stat.column}</strong></td>
+                        <td>${stat.count}</td>
+                        <td>${stat.mean !== null ? stat.mean : 'N/A'}</td>
+                        <td>${stat.min !== null ? stat.min : 'N/A'}</td>
+                        <td>${stat.max !== null ? stat.max : 'N/A'}</td>
+                        <td>${stat.std !== null ? stat.std : 'N/A'}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const previewTableHead = document.getElementById('previewTableHead');
+            const previewTableBody = document.getElementById('previewTableBody');
+            
+            previewTableHead.innerHTML = `<tr>${data.sample_data.columns.map(col => 
+                `<th>${col}</th>`
+            ).join('')}</tr>`;
+
+            previewTableBody.innerHTML = data.sample_data.rows.map(row => `
+                <tr>${row.map(cell => `<td>${cell !== null ? cell : '<em>null</em>'}</td>`).join('')}</tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
